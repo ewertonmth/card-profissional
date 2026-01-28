@@ -1,8 +1,24 @@
 .app-header h1{letter-spacing:.2px}
 
-.profile-card{transition:transform .25s ease,box-shadow .25s ease}
-.profile-card:hover{transform:translateY(-4px);box-shadow:var(--sh-2)}
+.profile-card{
+  border:2px solid var(--primary);
+  transition:transform .25s ease,box-shadow .25s ease;
+}
 
-.profile-avatar{width:80px;height:80px;border-radius:999px;background:#e5e7eb}
+.profile-card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--sh-2);
+}
+
+.profile-avatar{
+  width:80px;
+  height:80px;
+  border-radius:999px;
+  background:#e5e7eb;
+  border:3px solid var(--primary);
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
 
 .preview-wrap{min-height:420px}
