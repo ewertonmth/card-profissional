@@ -9,9 +9,32 @@
 </head>
 <body>
 
+<div class="topbar">
+  <div class="max-1100 mx-auto p-12 flex jc-between ai-center gap-12">
+    <div class="flex fd-col gap-6">
+      <div class="fs-18 fw-700">Profile Card Live Builder</div>
+      <div class="fs-12 text-muted">Editor + preview em tempo real</div>
+    </div>
+
+    <div class="flex ai-center gap-12 w-100" style="justify-content:flex-end">
+      <select id="themeSelect" class="input">
+        <option value="custom">Tema: Personalizado</option>
+        <option value="indigo">Tema: Indigo</option>
+        <option value="emerald">Tema: Emerald</option>
+        <option value="rose">Tema: Rose</option>
+        <option value="amber">Tema: Amber</option>
+        <option value="slate">Tema: Slate</option>
+      </select>
+
+      <button id="modeBtn" class="btn btn-ghost">Modo: Claro</button>
+      <button id="exportBtn" class="btn btn-primary">Exportar PNG</button>
+    </div>
+  </div>
+</div>
+
 <header class="app-header py-20 t-center">
-  <h1 class="fs-24 fw-700">Profile Card Live Builder</h1>
-  <p class="fs-14 text-muted mt-8">Crie seu card em tempo real</p>
+  <h1 class="fs-24 fw-700">Crie seu card em tempo real</h1>
+  <p class="fs-14 text-muted mt-8">Com temas, modo claro/escuro e exportação em PNG</p>
 </header>
 
 <main class="max-1100 mx-auto px-24">
@@ -20,58 +43,65 @@
     <div class="bg-surface br-12 shadow-1 p-20 flex fd-col gap-16">
       <div>
         <h2 class="fs-18 fw-700">Editor</h2>
-        <p class="fs-14 text-muted mt-8">Atualiza o preview automaticamente</p>
+        <p class="fs-14 text-muted mt-8">Tudo atualiza automaticamente</p>
       </div>
 
       <div class="flex fd-col gap-12">
         <label class="flex fd-col gap-8 fs-14">
           Nome
-          <input id="nameInput" class="input" type="text" placeholder="Seu nome">
+          <input id="nameInput" class="input" type="text" placeholder="Meu nome">
         </label>
 
         <label class="flex fd-col gap-8 fs-14">
           Cargo
-          <input id="roleInput" class="input" type="text" placeholder="Front-end Developer">
+          <input id="roleInput" class="input" type="text" placeholder="Meu cargo">
         </label>
 
         <label class="flex fd-col gap-8 fs-14">
           Bio
-          <textarea id="bioInput" class="textarea" placeholder="Escreva uma bio curta..."></textarea>
+          <textarea id="bioInput" class="textarea" placeholder="Sua bio aparecerá aqui em tempo real."></textarea>
         </label>
 
         <label class="flex fd-col gap-8 fs-14">
           Foto de perfil
-          <input id="photoInput" class="input" type="file" accept="image/*">
+
+          <div class="flex ai-center gap-12">
+            <button type="button" id="photoBtn" class="btn btn-ghost">Escolher foto</button>
+            <span id="photoLabel" class="fs-12 text-muted">Nenhum arquivo escolhido</span>
+          </div>
+
+          <input id="photoInput" type="file" accept="image/*" hidden>
         </label>
 
         <label class="flex fd-col gap-8 fs-14">
-          Cor principal
+          Cor do card (fundo)
           <input id="colorInput" class="input" type="color" value="#4f46e5">
         </label>
 
         <div class="flex ai-center gap-16 fs-14">
-          <label class="flex ai-center gap-8"><input type="checkbox" checked> Sombra</label>
-          <label class="flex ai-center gap-8"><input type="checkbox" checked> Bordas</label>
+          <label class="flex ai-center gap-8"><input id="shadowCheck" type="checkbox" checked> Sombra</label>
+          <label class="flex ai-center gap-8"><input id="roundedCheck" type="checkbox" checked> Bordas</label>
         </div>
 
-        <button class="btn btn-primary w-100">Salvar</button>
+        <div class="flex gap-12">
+          <button id="saveBtn" class="btn btn-primary w-100">Salvar</button>
+          <button id="resetBtn" class="btn btn-ghost w-100">Reset</button>
+        </div>
       </div>
     </div>
 
     <div class="bg-surface br-12 shadow-1 p-20 flex fd-col gap-16">
       <div>
         <h2 class="fs-18 fw-700">Preview</h2>
-        <p class="fs-14 text-muted mt-8">Como o card vai aparecer</p>
+        <p class="fs-14 text-muted mt-8">Como vai ficar</p>
       </div>
 
       <div class="preview-wrap flex jc-center ai-center">
-        <div class="profile-card bg-surface br-16 shadow-1 p-24 t-center">
+        <div id="cardToExport" class="profile-card br-16 shadow-1 p-24 t-center">
           <div class="profile-avatar mx-auto mb-12"></div>
-          <h3 class="fs-18 fw-700">Seu nome</h3>
-          <p class="fs-14 fw-500 text-primary mt-8">Cargo profissional</p>
-          <p class="fs-14 text-muted mt-12">
-            Sua bio aparecerá aqui em tempo real.
-          </p>
+          <h3 class="fs-18 fw-700">Meu nome</h3>
+          <p class="fs-14 fw-500 mt-8">Meu cargo</p>
+          <p class="fs-14 text-muted mt-12">Sua bio aparecerá aqui em tempo real.</p>
         </div>
       </div>
     </div>
@@ -79,6 +109,7 @@
   </section>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="src/assets/js/app.js"></script>
 </body>
 </html>

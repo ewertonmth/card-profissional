@@ -1,4 +1,12 @@
-const STORAGE_KEY = "pc_live_builder:v1";
+const STORAGE_KEY = "pc_live_builder:v3";
+
+const THEME_PRESETS = {
+  indigo: "#4f46e5",
+  emerald: "#10b981",
+  rose: "#f43f5e",
+  amber: "#f59e0b",
+  slate: "#334155",
+};
 
 const el = {
   editor: {
@@ -6,65 +14,93 @@ const el = {
     role: document.querySelector("#roleInput"),
     bio: document.querySelector("#bioInput"),
     color: document.querySelector("#colorInput"),
+
     photo: document.querySelector("#photoInput"),
-    checks: Array.from(document.querySelectorAll(".flex.ai-center.gap-16 input[type='checkbox']")),
-    saveBtn: document.querySelector(".btn.btn-primary"),
+    photoBtn: document.querySelector("#photoBtn"),
+    photoLabel: document.querySelector("#photoLabel"),
+
+    shadow: document.querySelector("#shadowCheck"),
+    rounded: document.querySelector("#roundedCheck"),
+    saveBtn: document.querySelector("#saveBtn"),
+    resetBtn: document.querySelector("#resetBtn"),
+  },
+  top: {
+    themeSelect: document.querySelector("#themeSelect"),
+    modeBtn: document.querySelector("#modeBtn"),
+    exportBtn: document.querySelector("#exportBtn"),
   },
   preview: {
-    card: document.querySelector(".profile-card"),
+    card: document.querySelector("#cardToExport"),
     avatar: document.querySelector(".profile-avatar"),
-    name: document.querySelector(".profile-name") || document.querySelector(".profile-card h3"),
-    role: document.querySelector(".profile-role") || document.querySelector(".profile-card .text-primary"),
-    bio: document.querySelector(".profile-bio") || document.querySelector(".profile-card p.text-muted"),
+    name: document.querySelector("#cardToExport h3"),
+    role: document.querySelector("#cardToExport p.fw-500"),
+    bio: document.querySelector("#cardToExport p.text-muted"),
   },
 };
 
-const state = {
-  name: "Seu nome",
-  role: "Cargo profissional",
+const defaultState = {
+  name: "Meu nome",
+  role: "Meu cargo",
   bio: "Sua bio aparecerá aqui em tempo real.",
   color: "#4f46e5",
   shadow: true,
   rounded: true,
   photoDataUrl: "",
+  photoName: "",
+  mode: "light",
+  preset: "custom",
 };
 
-function getEditorValues() {
-  return {
-    name: (el.editor.name?.value ?? "").trim(),
-    role: (el.editor.role?.value ?? "").trim(),
-    bio: (el.editor.bio?.value ?? "").trim(),
-    color: el.editor.color?.value || "#4f46e5",
-    shadow: !!el.editor.checks[0]?.checked,
-    rounded: !!el.editor.checks[1]?.checked,
-  };
+const state = { ...defaultState };
+
+function getContrastColor(hex) {
+  const r = parseInt(hex.substr(1, 2), 16);
+  const g = parseInt(hex.substr(3, 2), 16);
+  const b = parseInt(hex.substr(5, 2), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b);
+  return luminance > 160 ? "#111827" : "#ffffff";
+}
+
+function setCssVarsForCard(bgHex) {
+  const bg = bgHex || "#4f46e5";
+  const text = getContrastColor(bg);
+
+  document.documentElement.style.setProperty("--primary", bg);
+  document.documentElement.style.setProperty("--card-bg", bg);
+  document.documentElement.style.setProperty("--card-text", text);
+}
+
+function applyMode(mode) {
+  const m = mode === "dark" ? "dark" : "light";
+  document.documentElement.dataset.mode = m;
+  el.top.modeBtn.textContent = m === "dark" ? "Modo: Escuro" : "Modo: Claro";
 }
 
 function applyToEditor(s) {
-  if (el.editor.name) el.editor.name.value = s.name ?? "";
-  if (el.editor.role) el.editor.role.value = s.role ?? "";
-  if (el.editor.bio) el.editor.bio.value = s.bio ?? "";
-  if (el.editor.color) el.editor.color.value = s.color ?? "#4f46e5";
-  if (el.editor.checks[0]) el.editor.checks[0].checked = !!s.shadow;
-  if (el.editor.checks[1]) el.editor.checks[1].checked = !!s.rounded;
+  el.editor.name.value = s.name ?? "";
+  el.editor.role.value = s.role ?? "";
+  el.editor.bio.value = s.bio ?? "";
+  el.editor.color.value = s.color ?? "#4f46e5";
+  el.editor.shadow.checked = !!s.shadow;
+  el.editor.rounded.checked = !!s.rounded;
+  el.top.themeSelect.value = s.preset ?? "custom";
+  el.editor.photoLabel.textContent = s.photoName ? s.photoName : "Nenhum arquivo escolhido";
 }
 
 function applyToPreview(s) {
-  if (el.preview.name) el.preview.name.textContent = s.name || "Seu nome";
-  if (el.preview.role) el.preview.role.textContent = s.role || "Cargo profissional";
-  if (el.preview.bio) el.preview.bio.textContent = s.bio || "Sua bio aparecerá aqui em tempo real.";
+  el.preview.name.textContent = s.name || defaultState.name;
+  el.preview.role.textContent = s.role || defaultState.role;
+  el.preview.bio.textContent = s.bio || defaultState.bio;
 
-  document.documentElement.style.setProperty("--primary", s.color || "#4f46e5");
+  setCssVarsForCard(s.color);
 
-  if (el.preview.card) {
-    el.preview.card.classList.toggle("shadow-1", !!s.shadow);
-    el.preview.card.classList.toggle("br-16", !!s.rounded);
-  }
+  el.preview.card.classList.toggle("shadow-1", !!s.shadow);
+  el.preview.card.classList.toggle("br-16", !!s.rounded);
 
-  if (el.preview.avatar) {
-    if (s.photoDataUrl) el.preview.avatar.style.backgroundImage = `url("${s.photoDataUrl}")`;
-    else el.preview.avatar.style.backgroundImage = "";
-  }
+  if (s.photoDataUrl) el.preview.avatar.style.backgroundImage = `url("${s.photoDataUrl}")`;
+  else el.preview.avatar.style.backgroundImage = "";
+
+  applyMode(s.mode);
 }
 
 function setState(next) {
@@ -87,68 +123,116 @@ function loadState() {
   }
 }
 
-function bindLive() {
+function getEditorValues() {
+  return {
+    name: (el.editor.name.value || "").trim(),
+    role: (el.editor.role.value || "").trim(),
+    bio: (el.editor.bio.value || "").trim(),
+    color: el.editor.color.value || "#4f46e5",
+    shadow: !!el.editor.shadow.checked,
+    rounded: !!el.editor.rounded.checked,
+  };
+}
+
+function applyPreset(presetKey) {
+  const key = presetKey in THEME_PRESETS ? presetKey : "custom";
+  if (key === "custom") {
+    setState({ preset: "custom" });
+    return;
+  }
+  const color = THEME_PRESETS[key];
+  el.editor.color.value = color;
+  setState({ preset: key, color });
+}
+
+async function exportCardAsPng() {
+  const node = el.preview.card;
+
+  const prevTransform = node.style.transform;
+  node.style.transform = "none";
+
+  const canvas = await window.html2canvas(node, {
+    backgroundColor: null,
+    scale: Math.max(2, window.devicePixelRatio || 2),
+    useCORS: true,
+  });
+
+  node.style.transform = prevTransform;
+
+  const dataUrl = canvas.toDataURL("image/png");
+  const a = document.createElement("a");
+  a.href = dataUrl;
+  a.download = "profile-card.png";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function bind() {
   const onAnyChange = () => {
     const v = getEditorValues();
     setState({
-      name: v.name || "Seu nome",
-      role: v.role || "Cargo profissional",
-      bio: v.bio || "Sua bio aparecerá aqui em tempo real.",
+      name: v.name || defaultState.name,
+      role: v.role || defaultState.role,
+      bio: v.bio || defaultState.bio,
       color: v.color,
       shadow: v.shadow,
       rounded: v.rounded,
+      preset: "custom",
     });
+    el.top.themeSelect.value = "custom";
   };
 
-  el.editor.name?.addEventListener("input", onAnyChange);
-  el.editor.role?.addEventListener("input", onAnyChange);
-  el.editor.bio?.addEventListener("input", onAnyChange);
-  el.editor.color?.addEventListener("input", onAnyChange);
-  el.editor.checks.forEach((c) => c.addEventListener("change", onAnyChange));
+  el.editor.name.addEventListener("input", onAnyChange);
+  el.editor.role.addEventListener("input", onAnyChange);
+  el.editor.bio.addEventListener("input", onAnyChange);
+  el.editor.color.addEventListener("input", onAnyChange);
+  el.editor.shadow.addEventListener("change", onAnyChange);
+  el.editor.rounded.addEventListener("change", onAnyChange);
 
-  el.editor.photo?.addEventListener("change", () => {
+  el.editor.photoBtn.addEventListener("click", () => el.editor.photo.click());
+
+  el.editor.photo.addEventListener("change", () => {
     const file = el.editor.photo.files?.[0];
     if (!file) return;
+
+    const name = file.name || "Foto selecionada";
+    el.editor.photoLabel.textContent = name;
+
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = typeof reader.result === "string" ? reader.result : "";
-      setState({ photoDataUrl: dataUrl });
+      setState({ photoDataUrl: dataUrl, photoName: name });
     };
     reader.readAsDataURL(file);
   });
 
-  el.editor.saveBtn?.addEventListener("click", () => {
-    const v = getEditorValues();
-    setState({
-      name: v.name || "Seu nome",
-      role: v.role || "Cargo profissional",
-      bio: v.bio || "Sua bio aparecerá aqui em tempo real.",
-      color: v.color,
-      shadow: v.shadow,
-      rounded: v.rounded,
-    });
+  el.editor.saveBtn.addEventListener("click", () => saveState());
+
+  el.editor.resetBtn.addEventListener("click", () => {
+    Object.assign(state, { ...defaultState });
+    applyToEditor(state);
+    applyToPreview(state);
     saveState();
   });
 
-  onAnyChange();
+  el.top.themeSelect.addEventListener("change", (e) => applyPreset(e.target.value));
+
+  el.top.modeBtn.addEventListener("click", () => {
+    const nextMode = state.mode === "dark" ? "light" : "dark";
+    setState({ mode: nextMode });
+    saveState();
+  });
+
+  el.top.exportBtn.addEventListener("click", async () => {
+    await exportCardAsPng();
+  });
 }
 
 (function init() {
   const saved = loadState();
-  if (saved) {
-    setState({
-      name: saved.name ?? state.name,
-      role: saved.role ?? state.role,
-      bio: saved.bio ?? state.bio,
-      color: saved.color ?? state.color,
-      shadow: typeof saved.shadow === "boolean" ? saved.shadow : state.shadow,
-      rounded: typeof saved.rounded === "boolean" ? saved.rounded : state.rounded,
-      photoDataUrl: saved.photoDataUrl ?? state.photoDataUrl,
-    });
-    applyToEditor(state);
-  } else {
-    applyToEditor(state);
-    applyToPreview(state);
-  }
-  bindLive();
+  if (saved) Object.assign(state, { ...defaultState, ...saved });
+  applyToEditor(state);
+  applyToPreview(state);
+  bind();
 })();
