@@ -1,0 +1,8 @@
+.app-header h1{letter-spacing:.2px}
+
+.profile-card{transition:transform .25s ease,box-shadow .25s ease}
+.profile-card:hover{transform:translateY(-4px);box-shadow:var(--sh-2)}
+
+.profile-avatar{width:80px;height:80px;border-radius:999px;background:#e5e7eb}
+
+.preview-wrap{min-height:420px}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Profile Card Live Builder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="src/assets/css/ui-kit.css">
+  <link rel="stylesheet" href="src/assets/css/style.css">
+</head>
+<body>
+
+<header class="app-header py-20 t-center">
+  <h1 class="fs-24 fw-700">Profile Card Live Builder</h1>
+  <p class="fs-14 text-muted mt-8">Crie seu card em tempo real</p>
+</header>
+
+<main class="max-1100 mx-auto px-24">
+  <section class="grid grid-2 gap-24">
+
+    <div class="bg-surface br-12 shadow-1 p-20 flex fd-col gap-16">
+      <div>
+        <h2 class="fs-18 fw-700">Editor</h2>
+        <p class="fs-14 text-muted mt-8">Atualiza o preview automaticamente</p>
+      </div>
+
+      <div class="flex fd-col gap-12">
+        <label class="flex fd-col gap-8 fs-14">
+          Nome
+          <input class="input" type="text" placeholder="Seu nome">
+        </label>
+
+        <label class="flex fd-col gap-8 fs-14">
+          Cargo
+          <input class="input" type="text" placeholder="Front-end Developer">
+        </label>
+
+        <label class="flex fd-col gap-8 fs-14">
+          Bio
+          <textarea class="textarea" placeholder="Escreva uma bio curta..."></textarea>
+        </label>
+
+        <label class="flex fd-col gap-8 fs-14">
+          Cor principal
+          <input class="input" type="color" value="#4f46e5">
+        </label>
+
+        <div class="flex ai-center gap-16 fs-14">
+          <label class="flex ai-center gap-8"><input type="checkbox" checked> Sombra</label>
+          <label class="flex ai-center gap-8"><input type="checkbox" checked> Bordas</label>
+        </div>
+
+        <button class="btn btn-primary w-100">Salvar</button>
+      </div>
+    </div>
+
+    <div class="bg-surface br-12 shadow-1 p-20 flex fd-col gap-16">
+      <div>
+        <h2 class="fs-18 fw-700">Preview</h2>
+        <p class="fs-14 text-muted mt-8">Como o card vai aparecer</p>
+      </div>
+
+      <div class="preview-wrap flex jc-center ai-center">
+        <div class="profile-card bg-surface br-16 shadow-1 p-24 t-center">
+          <div class="profile-avatar mx-auto mb-12"></div>
+          <h3 class="fs-18 fw-700">Seu nome</h3>
+          <p class="fs-14 fw-500 text-primary mt-8">Cargo profissional</p>
+          <p class="fs-14 text-muted mt-12">
+            Sua bio aparecerá aqui em tempo real.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<script src="src/assets/js/app.js"></script>
+</body>
+</html>

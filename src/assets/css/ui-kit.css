@@ -1,0 +1,81 @@
+:root{
+  --bg:#f4f6fb;
+  --surface:#ffffff;
+  --text:#111827;
+  --muted:#6b7280;
+  --border:#d1d5db;
+  --primary:#4f46e5;
+  --r-8:8px;
+  --r-12:12px;
+  --r-16:16px;
+  --sh-1:0 4px 10px rgba(0,0,0,.08);
+  --sh-2:0 10px 30px rgba(0,0,0,.12);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}
+
+.flex{display:flex}
+.grid{display:grid}
+.fd-row{flex-direction:row}
+.fd-col{flex-direction:column}
+.jc-start{justify-content:flex-start}
+.jc-center{justify-content:center}
+.jc-between{justify-content:space-between}
+.jc-end{justify-content:flex-end}
+.ai-start{align-items:flex-start}
+.ai-center{align-items:center}
+.ai-end{align-items:flex-end}
+.ai-stretch{align-items:stretch}
+.gap-8{gap:8px}
+.gap-12{gap:12px}
+.gap-16{gap:16px}
+.gap-24{gap:24px}
+.grid-2{grid-template-columns:1fr 1fr}
+
+.w-100{width:100%}
+.max-1100{max-width:1100px}
+.mx-auto{margin-left:auto;margin-right:auto}
+
+.p-12{padding:12px}
+.p-16{padding:16px}
+.p-20{padding:20px}
+.p-24{padding:24px}
+.py-20{padding-top:20px;padding-bottom:20px}
+.px-24{padding-left:24px;padding-right:24px}
+
+.mt-8{margin-top:8px}
+.mt-12{margin-top:12px}
+.mt-16{margin-top:16px}
+.mt-20{margin-top:20px}
+.mb-4{margin-bottom:4px}
+.mb-8{margin-bottom:8px}
+.mb-12{margin-bottom:12px}
+.mb-16{margin-bottom:16px}
+
+.t-center{text-align:center}
+.fs-12{font-size:12px}
+.fs-14{font-size:14px}
+.fs-18{font-size:18px}
+.fs-24{font-size:24px}
+.fw-500{font-weight:500}
+.fw-700{font-weight:700}
+.text-muted{color:var(--muted)}
+
+.bg-surface{background:var(--surface)}
+.text-primary{color:var(--primary)}
+
+.br-8{border-radius:var(--r-8)}
+.br-12{border-radius:var(--r-12)}
+.br-16{border-radius:var(--r-16)}
+.bd{border:1px solid var(--border)}
+.shadow-1{box-shadow:var(--sh-1)}
+.shadow-2{box-shadow:var(--sh-2)}
+
+.input{padding:10px;border-radius:var(--r-8);border:1px solid var(--border);outline:none}
+.textarea{padding:10px;border-radius:var(--r-8);border:1px solid var(--border);outline:none;resize:none;min-height:90px}
+
+.btn{padding:12px;border:none;border-radius:var(--r-8);cursor:pointer}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{opacity:.92}
