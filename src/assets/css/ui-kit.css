@@ -91,7 +91,8 @@ body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}
 .bd{border:1px solid var(--border)}
 .br-8{border-radius:var(--r-8)}
 .br-12{border-radius:var(--r-12)}
-.br-16{border-radius:var(--r-16)}
+.br-16{border-radius: var(--r-16) !important;-webkit-border-radius: var(--r-16) !important;}
+
 .shadow-1{box-shadow:var(--sh-1)}
 .shadow-2{box-shadow:var(--sh-2)}
 

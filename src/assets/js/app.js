@@ -14,11 +14,9 @@ const el = {
     role: document.querySelector("#roleInput"),
     bio: document.querySelector("#bioInput"),
     color: document.querySelector("#colorInput"),
-
     photo: document.querySelector("#photoInput"),
     photoBtn: document.querySelector("#photoBtn"),
     photoLabel: document.querySelector("#photoLabel"),
-
     shadow: document.querySelector("#shadowCheck"),
     rounded: document.querySelector("#roundedCheck"),
     saveBtn: document.querySelector("#saveBtn"),
@@ -57,14 +55,13 @@ function getContrastColor(hex) {
   const r = parseInt(hex.substr(1, 2), 16);
   const g = parseInt(hex.substr(3, 2), 16);
   const b = parseInt(hex.substr(5, 2), 16);
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b);
+  const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
   return luminance > 160 ? "#111827" : "#ffffff";
 }
 
 function setCssVarsForCard(bgHex) {
   const bg = bgHex || "#4f46e5";
   const text = getContrastColor(bg);
-
   document.documentElement.style.setProperty("--primary", bg);
   document.documentElement.style.setProperty("--card-bg", bg);
   document.documentElement.style.setProperty("--card-text", text);
@@ -84,7 +81,9 @@ function applyToEditor(s) {
   el.editor.shadow.checked = !!s.shadow;
   el.editor.rounded.checked = !!s.rounded;
   el.top.themeSelect.value = s.preset ?? "custom";
-  el.editor.photoLabel.textContent = s.photoName ? s.photoName : "Nenhum arquivo escolhido";
+  el.editor.photoLabel.textContent = s.photoName
+    ? s.photoName
+    : "Nenhum arquivo escolhido";
 }
 
 function applyToPreview(s) {
@@ -97,8 +96,16 @@ function applyToPreview(s) {
   el.preview.card.classList.toggle("shadow-1", !!s.shadow);
   el.preview.card.classList.toggle("br-16", !!s.rounded);
 
-  if (s.photoDataUrl) el.preview.avatar.style.backgroundImage = `url("${s.photoDataUrl}")`;
-  else el.preview.avatar.style.backgroundImage = "";
+  const profileImg = document.getElementById('profileImg');
+  const avatar = el.preview.avatar;
+
+  if (s.photoDataUrl) {
+    profileImg.src = s.photoDataUrl;
+    avatar.classList.add('has-image');
+  } else {
+    profileImg.src = '';
+    avatar.classList.remove('has-image');
+  }
 
   applyMode(s.mode);
 }
@@ -136,10 +143,12 @@ function getEditorValues() {
 
 function applyPreset(presetKey) {
   const key = presetKey in THEME_PRESETS ? presetKey : "custom";
+
   if (key === "custom") {
     setState({ preset: "custom" });
     return;
   }
+
   const color = THEME_PRESETS[key];
   el.editor.color.value = color;
   setState({ preset: key, color });
@@ -147,25 +156,36 @@ function applyPreset(presetKey) {
 
 async function exportCardAsPng() {
   const node = el.preview.card;
+  
+  const borderRadius = "16px";
 
-  const prevTransform = node.style.transform;
-  node.style.transform = "none";
+  const options = {
+    quality: 1,
+    width: node.offsetWidth * 3,
+    height: node.offsetHeight * 3,
+    style: {
+      transform: 'scale(3)',
+      transformOrigin: 'top left',
+      borderRadius: borderRadius,
+      overflow: 'hidden',
+      width: node.offsetWidth + "px",
+      height: node.offsetHeight + "px"
+    }
+  };
 
-  const canvas = await window.html2canvas(node, {
-    backgroundColor: null,
-    scale: Math.max(2, window.devicePixelRatio || 2),
-    useCORS: true,
-  });
+  try {
+    await new Promise(r => setTimeout(r, 100));
 
-  node.style.transform = prevTransform;
-
-  const dataUrl = canvas.toDataURL("image/png");
-  const a = document.createElement("a");
-  a.href = dataUrl;
-  a.download = "profile-card.png";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+    const dataUrl = await domtoimage.toPng(node, options);
+    
+    const link = document.createElement('a');
+    link.download = `perfil-${state.name.split(' ')[0].toLowerCase()}.png`;
+    link.href = dataUrl;
+    link.click();
+  } catch (error) {
+    console.error('Erro ao exportar:', error);
+    alert('Erro ao gerar imagem. Tente reduzir o tamanho da foto de perfil.');
+  }
 }
 
 function bind() {
@@ -216,7 +236,9 @@ function bind() {
     saveState();
   });
 
-  el.top.themeSelect.addEventListener("change", (e) => applyPreset(e.target.value));
+  el.top.themeSelect.addEventListener("change", (e) =>
+    applyPreset(e.target.value)
+  );
 
   el.top.modeBtn.addEventListener("click", () => {
     const nextMode = state.mode === "dark" ? "light" : "dark";
@@ -232,6 +254,7 @@ function bind() {
 (function init() {
   const saved = loadState();
   if (saved) Object.assign(state, { ...defaultState, ...saved });
+
   applyToEditor(state);
   applyToPreview(state);
   bind();
